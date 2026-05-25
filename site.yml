@@ -1,0 +1,7 @@
+- name: Build asset-ledger server
+  hosts: asset
+  become: true
+  roles:
+    - common
+    - docker
+    - asset_ledger

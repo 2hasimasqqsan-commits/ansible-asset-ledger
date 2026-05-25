@@ -1,0 +1,60 @@
+---
+- name: Create application root
+  file:
+    path: "{{ app_root }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0755"
+- name: Create application subdirectories
+  file:
+    path: "{{ app_root }}/{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0755"
+  loop:
+    - nginx
+    - db
+    - app
+    - app/templates
+    - app/static
+- name: Copy compose file
+  copy:
+    src: compose.yml
+    dest: "{{ app_root }}/compose.yml"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"
+- name: Copy nginx config
+  copy:
+    src: nginx/default.conf
+    dest: "{{ app_root }}/nginx/default.conf"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"
+- name: Copy db init sql
+  copy:
+    src: db/init.sql
+    dest: "{{ app_root }}/db/init.sql"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"
+- name: Copy app files
+  copy:
+    src: app/
+    dest: "{{ app_root }}/app/"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: preserve
+- name: Deploy .env
+  template:
+    src: app.env.j2
+    dest: "{{ app_root }}/.env"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0600"
+- name: Start application stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_root }}"
+    state: present

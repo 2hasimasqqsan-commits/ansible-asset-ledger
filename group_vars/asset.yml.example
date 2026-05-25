@@ -1,0 +1,28 @@
+app_root: /opt/asset-ledger
+app_user: ansible
+
+mysql_database: asset_ledger
+mysql_user: asset_ledger
+mysql_password: "CHANGE_ME"
+mysql_root_password: "CHANGE_ME"
+
+pve1_name: pve-node1
+pve1_url: "https://pve-node1.example.local:8006/api2/json"
+pve1_user: "portfolio-api@pve"
+pve1_token_id: "YOUR_TOKEN_ID"
+pve1_token_secret: "CHANGE_ME"
+pve1_node: "pve-node1"
+
+pve2_name: pve-node2
+pve2_url: "https://pve-node2.example.local:8006/api2/json"
+pve2_user: "portfolio-api@pve"
+pve2_token_id: "YOUR_TOKEN_ID"
+pve2_token_secret: "CHANGE_ME"
+pve2_node: "pve-node2"
+
+pve3_name: pve-node3
+pve3_url: "https://pve-node3.example.local:8006/api2/json"
+pve3_user: "portfolio-api@pve"
+pve3_token_id: "YOUR_TOKEN_ID"
+pve3_token_secret: "CHANGE_ME"
+pve3_node: "pve-node3"

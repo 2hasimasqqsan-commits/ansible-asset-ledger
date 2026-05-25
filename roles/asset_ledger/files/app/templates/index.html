@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Asset Ledger</title>
+  <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+<body>
+  <div class="container">
+    <h1>Asset Ledger</h1>
+    <p class="sub">Proxmox VM 一覧</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Proxmox</th>
+          <th>VMID</th>
+          <th>名前</th>
+          <th>状態</th>
+          <th>役割</th>
+          <th>IP</th>
+          <th>vCPU</th>
+          <th>Memory</th>
+          <th>Disk</th>
+          <th>Uptime</th>
+          <th>メモ</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="vm-table-body">
+        {% for vm in vms %}
+        <tr>
+          <td>{{ vm.proxmox_name }}</td>
+          <td>{{ vm.vmid }}</td>
+          <td>{{ vm.name }}</td>
+          <td>
+            <span class="status {{ vm.status }}">{{ vm.status }}</span>
+          </td>
+          <td>{{ vm.role_name }}</td>
+          <td>{{ vm.ip_address }}</td>
+          <td>{{ vm.cpus }}</td>
+          <td>{{ vm.mem_gb }} / {{ vm.maxmem_gb }} GB</td>
+          <td>{{ vm.disk_gb }} / {{ vm.maxdisk_gb }} GB</td>
+          <td>{{ vm.uptime_text }}</td>
+          <td>{{ vm.note_shot }}</td>
+
+            <!-- 👇 これだけ追加 -->
+          <td>
+            <a class="detail-link" href="/detail/{{ vm.proxmox_name }}/{{ vm.vmid }}">詳細</a>
+            <a class="edit-link" href="/edit/{{ vm.proxmox_name }}/{{ vm.vmid }}">編集</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <script>
+  function formatBytesToGb(value) {
+    if (!value) return "0.0";
+    return (value / 1024 / 1024 / 1024).toFixed(1);
+  }
+
+  function formatUptime(sec) {
+    if (!sec || sec < 0) return "-";
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    return `${d}d ${h}h ${m}m`;
+  }
+
+  function shortenText(value, length = 12) {
+    if (!value) return "";
+    return value.length <= length ? value : value.slice(0, length) + "...";
+  }
+
+  function renderRows(vms) {
+    const tbody = document.getElementById("vm-table-body");
+    tbody.innerHTML = "";
+
+    vms.forEach(vm => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${vm.proxmox_name || ""}</td>
+        <td>${vm.vmid ?? ""}</td>
+        <td>${vm.name || ""}</td>
+        <td><span class="status ${vm.status || ""}">${vm.status || ""}</span></td>
+        <td>${vm.role_name || ""}</td>
+        <td>${vm.ip_address || ""}</td>
+        <td>${vm.cpus ?? ""}</td>
+        <td>${formatBytesToGb(vm.mem)} / ${formatBytesToGb(vm.maxmem)} GB</td>
+        <td>${formatBytesToGb(vm.disk)} / ${formatBytesToGb(vm.maxdisk)} GB</td>
+        <td>${formatUptime(vm.uptime)}</td>
+        <td>${shortenText(vm.note || "", 12)}</td>
+        <td>
+          <a class="detail-link" href="/detail/${vm.proxmox_name}/${vm.vmid}">詳細</a>
+          <a class="edit-link" href="/edit/${vm.proxmox_name}/${vm.vmid}">編集</a>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function refreshVmTable() {
+    try {
+      const res = await fetch("/api/vms");
+      if (!res.ok) return;
+      const data = await res.json();
+      renderRows(data);
+    } catch (e) {
+      console.error("refresh failed", e);
+    }
+  }
+
+  // 10秒ごとに更新
+  setInterval(refreshVmTable, 10000);
+</script>
+</body>
+</html>

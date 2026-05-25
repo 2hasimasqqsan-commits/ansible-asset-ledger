@@ -1,0 +1,45 @@
+# Secrets
+.env
+*.env
+inventory.ini
+vault.yml
+*.vault
+*.key
+*.pem
+id_rsa
+id_rsa.pub
+credentials*
+secrets*
+secret*
+token*
+
+# Ansible
+*.retry
+.ansible/
+
+# Logs / backups
+*.log
+logs/
+backup/
+backup-*/
+*.bak
+*.old
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+
+# Real Ansible variable files
+group_vars/*.yml
+!group_vars/*.yml.example
+
+host_vars/*.yml
+!host_vars/*.yml.example

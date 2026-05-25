@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Edit VM - Asset Ledger</title>
+  <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+  <div class="container">
+    <h1>Edit VM</h1>
+    <p class="sub">{{ vm.proxmox_name }} / {{ vm.vmid }} / {{ vm.name }}</p>
+
+    <form method="post" class="edit-form">
+      <div class="form-row">
+        <label>Proxmox</label>
+        <input type="text" value="{{ vm.proxmox_name }}" disabled>
+      </div>
+
+      <div class="form-row">
+        <label>VMID</label>
+        <input type="text" value="{{ vm.vmid }}" disabled>
+      </div>
+
+      <div class="form-row">
+        <label>名前</label>
+        <input type="text" value="{{ vm.name }}" disabled>
+      </div>
+
+      <div class="form-row">
+        <label for="role_name">役割</label>
+        <input type="text" id="role_name" name="role_name" value="{{ vm.role_name or '' }}">
+      </div>
+
+      <div class="form-row">
+        <label for="ip_address">IP</label>
+        <input type="text" id="ip_address" name="ip_address" value="{{ vm.ip_address or '' }}">
+      </div>
+
+      <div class="form-row">
+        <label for="note">メモ</label>
+        <textarea id="note" name="note" rows="6">{{ vm.note or '' }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-secondary" href="/">戻る</a>
+        <button class="btn btn-primary" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

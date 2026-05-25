@@ -1,0 +1,16 @@
+- name: Install docker packages
+  apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+    state: present
+- name: Enable docker service
+  systemd:
+    name: docker
+    enabled: true
+    state: started
+- name: Add app user to docker group
+  user:
+    name: "{{ app_user }}"
+    groups: docker
+    append: true
